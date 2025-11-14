@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Language Learning App</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .container {
+            max-width: 1000px;
+        }
+        
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+        
+        .nav-tabs {
+            border: none;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        
+        .nav-tabs .nav-link {
+            border: none;
+            background: white;
+            margin: 0 5px;
+            border-radius: 25px;
+            padding: 12px 30px;
+            color: #667eea;
+            font-weight: 600;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .nav-tabs .nav-link.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+        
+        .lesson-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .lesson-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        
+        .lesson-card h5 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .flashcard-container {
+            background: white;
+            border-radius: 20px;
+            padding: 50px;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        
+        .flashcard-container.flipped {
+            transform: rotateY(180deg);
+        }
+        
+        .card-front, .card-back {
+            backface-visibility: hidden;
+            position: absolute;
+            width: 100%;
+        }
+        
+        .card-back {
+            transform: rotateY(180deg);
+        }
+        
+        .word {
+            font-size: 48px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0;
+        }
+        
+        .translation {
+            font-size: 36px;
+            color: #764ba2;
+            margin: 20px 0;
+        }
+        
+        .pronunciation {
+            font-size: 20px;
+            color: #666;
+            font-style: italic;
+        }
+        
+        .category-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            background: #667eea;
+            color: white;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+        
+        .btn-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: 600;
+            margin: 5px;
+        }
+        
+        .btn-custom:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            color: white;
+        }
+        
+        .quiz-option {
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .quiz-option:hover {
+            border-color: #667eea;
+            transform: translateX(10px);
+        }
+        
+        .quiz-option.correct {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+        
+        .quiz-option.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+        
+        .progress-stats {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .progress-stats h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .stat-item {
+            display: inline-block;
+            margin: 10px 20px;
+        }
+        
+        .stat-item .value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #764ba2;
+        }
+        
+        .stat-item .label {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .language-selector {
+            margin-bottom: 20px;
+        }
+        
+        .score-display {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🌍 Language Learning App</h1>
+            <div class="language-selector mt-3">
+                <label class="me-2"><strong>Learning:</strong></label>
+                <select class="form-select d-inline-block w-auto" id="languageSelect" onchange="changeLanguage()">
+                    <option value="spanish">Spanish 🇪🇸</option>
+                    <option value="french">French 🇫🇷</option>
+                    <option value="german">German 🇩🇪</option>
+                </select>
+            </div>
+        </div>
+        
+        <!-- Navigation Tabs -->
+        <ul class="nav nav-tabs" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link active" data-bs-toggle="tab" href="#lessons">📚 Lessons</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="tab" href="#flashcards">🎴 Flashcards</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="tab" href="#quiz">📝 Quiz</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="tab" href="#progress">📊 Progress</a>
+            </li>
+        </ul>
+        
+        <!-- Tab Content -->
+        <div class="tab-content">
+            <!-- Lessons Tab -->
+            <div class="tab-pane fade show active" id="lessons">
+                <div id="lessonsList"></div>
+            </div>
+            
+            <!-- Flashcards Tab -->
+            <div class="tab-pane fade" id="flashcards">
+                <div class="text-center mb-3">
+                    <div class="category-badge" id="flashcardCategory"></div>
+                    <p class="text-white"><span id="flashcardProgress">1/10</span></p>
+                </div>
+                <div class="flashcard-container" id="flashcard" onclick="flipCard()">
+                    <div class="card-front">
+                        <div class="word" id="word"></div>
+                        <div class="pronunciation" id="pronunciation"></div>
+                        <p class="text-muted mt-3">Click to see translation</p>
+                    </div>
+                </div>
+                <div class="text-center mt-4">
+                    <button class="btn btn-custom" onclick="previousFlashcard()">⬅️ Previous</button>
+                    <button class="btn btn-custom" onclick="nextFlashcard()">Next ➡️</button>
+                </div>
+            </div>
+            
+            <!-- Quiz Tab -->
+            <div class="tab-pane fade" id="quiz">
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="text-center mb-4">Translation Quiz</h4>
+                        <div class="score-display text-center" id="quizScore">Score: 0/0</div>
+                        <div id="quizContent">
+                            <div class="text-center p-5">
+                                <p>Test your knowledge!</p>
+                                <button class="btn btn-custom" onclick="startQuiz()">Start Quiz</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Progress Tab -->
+            <div class="tab-pane fade" id="progress">
+                <div class="progress-stats">
+                    <h3>Your Learning Progress</h3>
+                    <div class="row mt-4">
+                        <div class="col-md-4">
+                            <div class="stat-item">
+                                <div class="value" id="wordsLearned">0</div>
+                                <div class="label">Words Learned</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="stat-item">
+                                <div class="value" id="quizzesCompleted">0</div>
+                                <div class="label">Quizzes Completed</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="stat-item">
+                                <div class="value" id="accuracy">0%</div>
+                                <div class="label">Accuracy</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <button class="btn btn-danger" onclick="resetProgress()">Reset Progress</button>
+                    </div>
+                </div>
+                
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h5>Learning Streak 🔥</h5>
+                        <p>Keep learning daily to build your streak!</p>
+                        <div class="progress" style="height: 30px;">
+                            <div class="progress-bar" style="width: 70%; background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);">
+                                7 Days Streak
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Language Data
+        const languageData = {
+            spanish: {
+                vocabulary: [
+                    { word: "Hola", translation: "Hello", pronunciation: "OH-lah", category: "Greetings" },
+                    { word: "Adiós", translation: "Goodbye", pronunciation: "ah-DYOHS", category: "Greetings" },
+                    { word: "Gracias", translation: "Thank you", pronunciation: "GRAH-syahs", category: "Phrases" },
+                    { word: "Por favor", translation: "Please", pronunciation: "pohr fah-BOHR", category: "Phrases" },
+                    { word: "Sí", translation: "Yes", pronunciation: "see", category: "Basic" },
+                    { word: "No", translation: "No", pronunciation: "noh", category: "Basic" },
+                    { word: "Agua", translation: "Water", pronunciation: "AH-gwah", category: "Food" },
+                    { word: "Comida", translation: "Food", pronunciation: "koh-MEE-dah", category: "Food" },
+                    { word: "Casa", translation: "House", pronunciation: "KAH-sah", category: "Places" },
+                    { word: "Amigo", translation: "Friend", pronunciation: "ah-MEE-goh", category: "People" }
+                ],
+                lessons: [
+                    { title: "Greetings & Introductions", description: "Learn basic greetings and how to introduce yourself", category: "Vocabulary" },
+                    { title: "Common Phrases", description: "Essential phrases for daily conversations", category: "Phrases" },
+                    { title: "Food & Drinks", description: "Vocabulary related to food and beverages", category: "Vocabulary" }
+                ]
+            },
+            french: {
+                vocabulary: [
+                    { word: "Bonjour", translation: "Hello", pronunciation: "bon-ZHOOR", category: "Greetings" },
+                    { word: "Au revoir", translation: "Goodbye", pronunciation: "oh ruh-VWAHR", category: "Greetings" },
+                    { word: "Merci", translation: "Thank you", pronunciation: "mehr-SEE", category: "Phrases" },
+                    { word: "S'il vous plaît", translation: "Please", pronunciation: "seel voo PLEH", category: "Phrases" },
+                    { word: "Oui", translation: "Yes", pronunciation: "wee", category: "Basic" },
+                    { word: "Non", translation: "No", pronunciation: "nohn", category: "Basic" },
+                    { word: "Eau", translation: "Water", pronunciation: "oh", category: "Food" },
+                    { word: "Nourriture", translation: "Food", pronunciation: "noo-ree-TOOR", category: "Food" },
+                    { word: "Maison", translation: "House", pronunciation: "meh-ZOHN", category: "Places" },
+                    { word: "Ami", translation: "Friend", pronunciation: "ah-MEE", category: "People" }
+                ],
+                lessons: [
+                    { title: "Greetings & Introductions", description: "Learn basic French greetings", category: "Vocabulary" },
+                    { title: "Common Phrases", description: "Essential French phrases", category: "Phrases" },
+                    { title: "Food & Drinks", description: "French food vocabulary", category: "Vocabulary" }
+                ]
+            },
+            german: {
+                vocabulary: [
+                    { word: "Hallo", translation: "Hello", pronunciation: "HAH-loh", category: "Greetings" },
+                    { word: "Auf Wiedersehen", translation: "Goodbye", pronunciation: "owf VEE-der-zay-en", category: "Greetings" },
+                    { word: "Danke", translation: "Thank you", pronunciation: "DAHN-kuh", category: "Phrases" },
+                    { word: "Bitte", translation: "Please", pronunciation: "BIT-tuh", category: "Phrases" },
+                    { word: "Ja", translation: "Yes", pronunciation: "yah", category: "Basic" },
+                    { word: "Nein", translation: "No", pronunciation: "nine", category: "Basic" },
+                    { word: "Wasser", translation: "Water", pronunciation: "VAH-ser", category: "Food" },
+                    { word: "Essen", translation: "Food", pronunciation: "ES-sen", category: "Food" },
+                    { word: "Haus", translation: "House", pronunciation: "house", category: "Places" },
+                    { word: "Freund", translation: "Friend", pronunciation: "froynt", category: "People" }
+                ],
+                lessons: [
+                    { title: "Greetings & Introductions", description: "Learn basic German greetings", category: "Vocabulary" },
+                    { title: "Common Phrases", description: "Essential German phrases", category: "Phrases" },
+                    { title: "Food & Drinks", description: "German food vocabulary", category: "Vocabulary" }
+                ]
+            }
+        };
+
+        let currentLanguage = 'spanish';
+        let currentFlashcardIndex = 0;
+        let isFlipped = false;
+        let quizQuestions = [];
+        let currentQuizIndex = 0;
+        let quizScore = 0;
+
+        // Initialize
+        function init() {
+            loadProgress();
+            displayLessons();
+            displayFlashcard();
+            updateProgress();
+        }
+
+        // Change Language
+        function changeLanguage() {
+            currentLanguage = document.getElementById('languageSelect').value;
+            currentFlashcardIndex = 0;
+            displayLessons();
+            displayFlashcard();
+        }
+
+        // Display Lessons
+        function displayLessons() {
+            const lessons = languageData[currentLanguage].lessons;
+            const lessonsList = document.getElementById('lessonsList');
+            
+            lessonsList.innerHTML = lessons.map(lesson => `
+                <div class="lesson-card">
+                    <span class="category-badge">${lesson.category}</span>
+                    <h5>${lesson.title}</h5>
+                    <p class="text-muted mb-0">${lesson.description}</p>
+                </div>
+            `).join('');
+        }
+
+        // Flashcard Functions
+        function displayFlashcard() {
+            const vocab = languageData[currentLanguage].vocabulary;
+            const current = vocab[currentFlashcardIndex];
+            
+            document.getElementById('word').textContent = current.word;
+            document.getElementById('pronunciation').textContent = current.pronunciation;
+            document.getElementById('flashcardCategory').textContent = current.category;
+            document.getElementById('flashcardProgress').textContent = `${currentFlashcardIndex + 1}/${vocab.length}`;
+            
+            const flashcard = document.getElementById('flashcard');
+            flashcard.classList.remove('flipped');
+            flashcard.innerHTML = `
+                <div class="card-front">
+                    <div class="word">${current.word}</div>
+                    <div class="pronunciation">${current.pronunciation}</div>
+                    <p class="text-muted mt-3">Click to see translation</p>
+                </div>
+                <div class="card-back">
+                    <div class="translation">${current.translation}</div>
+                    <p class="text-muted mt-3">Click to see word</p>
+                </div>
+            `;
+            isFlipped = false;
+        }
+
+        function flipCard() {
+            const flashcard = document.getElementById('flashcard');
+            flashcard.classList.toggle('flipped');
+            isFlipped = !isFlipped;
+        }
+
+        function nextFlashcard() {
+            const vocab = languageData[currentLanguage].vocabulary;
+            if (currentFlashcardIndex < vocab.length - 1) {
+                currentFlashcardIndex++;
+                displayFlashcard();
+                updateProgress();
+            }
+        }
+
+        function previousFlashcard() {
+            if (currentFlashcardIndex > 0) {
+                currentFlashcardIndex--;
+                displayFlashcard();
+            }
+        }
+
+        // Quiz Functions
+        function startQuiz() {
+            const vocab = languageData[currentLanguage].vocabulary;
+            quizQuestions = [...vocab].sort(() => Math.random() - 0.5).slice(0, 5);
+            currentQuizIndex = 0;
+            quizScore = 0;
+            displayQuizQuestion();
+        }
+
+        function displayQuizQuestion() {
+            if (currentQuizIndex >= quizQuestions.length) {
+                showQuizResults();
+                return;
+            }
+
+            const question = quizQuestions[currentQuizIndex];
+            const allWords = languageData[currentLanguage].vocabulary;
+            const wrongAnswers = allWords
+                .filter(w => w.word !== question.word)
+                .sort(() => Math.random() - 0.5)
+                .slice(0, 3);
+            
+            const options = [...wrongAnswers, question]
+                .sort(() => Math.random() - 0.5);
+
+            document.getElementById('quizScore').textContent = `Score: ${quizScore}/${currentQuizIndex}`;
+            document.getElementById('quizContent').innerHTML = `
+                <div class="text-center mb-4">
+                    <h3>What is the translation of:</h3>
+                    <div class="word">${question.word}</div>
+                    <div class="pronunciation">${question.pronunciation}</div>
+                </div>
+                <div class="quiz-options">
+                    ${options.map((opt, i) => `
+                        <div class="quiz-option" onclick="selectAnswer('${opt.translation}', '${question.translation}', this)">
+                            ${opt.translation}
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function selectAnswer(selected, correct, element) {
+            const options = document.querySelectorAll('.quiz-option');
+            options.forEach(opt => opt.style.pointerEvents = 'none');
+
+            if (selected === correct) {
+                element.classList.add('correct');
+                quizScore++;
+            } else {
+                element.classList.add('incorrect');
+                options.forEach(opt => {
+                    if (opt.textContent.trim() === correct) {
+                        opt.classList.add('correct');
+                    }
+                });
+            }
+
+            setTimeout(() => {
+                currentQuizIndex++;
+                displayQuizQuestion();
+            }, 1500);
+        }
+
+        function showQuizResults() {
+            saveQuizResult();
+            document.getElementById('quizContent').innerHTML = `
+                <div class="text-center p-5">
+                    <h2>Quiz Complete! 🎉</h2>
+                    <div class="score-display">Score: ${quizScore}/${quizQuestions.length}</div>
+                    <p class="mt-3">${quizScore === quizQuestions.length ? 'Perfect! Excellent work!' : 
+                        quizScore >= quizQuestions.length * 0.7 ? 'Great job! Keep practicing!' : 
+                        'Keep learning, you\'ll improve!'}</p>
+                    <button class="btn btn-custom mt-3" onclick="startQuiz()">Try Again</button>
+                </div>
+            `;
+            updateProgress();
+        }
+
+        // Progress Functions
+        function loadProgress() {
+            const progress = localStorage.getItem('languageProgress');
+            return progress ? JSON.parse(progress) : { wordsLearned: 0, quizzesCompleted: 0, totalCorrect: 0, totalQuestions: 0 };
+        }
+
+        function saveProgress(progress) {
+            localStorage.setItem('languageProgress', JSON.stringify(progress));
+        }
+
+        function saveQuizResult() {
+            const progress = loadProgress();
+            progress.quizzesCompleted++;
+            progress.totalCorrect += quizScore;
+            progress.totalQuestions += quizQuestions.length;
+            progress.wordsLearned = Math.max(progress.wordsLearned, currentFlashcardIndex + 1);
+            saveProgress(progress);
+        }
+
+        function updateProgress() {
+            const progress = loadProgress();
+            progress.wordsLearned = Math.max(progress.wordsLearned, currentFlashcardIndex + 1);
+            saveProgress(progress);
+
+            document.getElementById('wordsLearned').textContent = progress.wordsLearned;
+            document.getElementById('quizzesCompleted').textContent = progress.quizzesCompleted;
+            
+            const accuracy = progress.totalQuestions > 0 
+                ? Math.round((progress.totalCorrect / progress.totalQuestions) * 100) 
+                : 0;
+            document.getElementById('accuracy').textContent = accuracy + '%';
+        }
+
+        function resetProgress() {
+            if (confirm('Are you sure you want to reset all progress?')) {
+                localStorage.removeItem('languageProgress');
+                updateProgress();
+            }
+        }
+
+        // Initialize app
+        init();
+    </script>
+</body>
+</html>
